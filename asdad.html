@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enterprise Core Interface</title>
+<style>
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Inter', system-ui, sans-serif;
+    background: radial-gradient(circle at center, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #fff;
+    overflow: hidden;
+}
+.interface-panel {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 24px;
+    padding: 50px 40px;
+    width: 100%;
+    max-width: 450px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    text-align: center;
+    transform: translateY(0);
+    animation: float 6s ease-in-out infinite;
+}
+@keyframes float {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-15px); }
+    100% { transform: translateY(0px); }
+}
+h2 {
+    font-weight: 600;
+    letter-spacing: 2px;
+    margin-bottom: 30px;
+    text-transform: uppercase;
+    background: -webkit-linear-gradient(#e94560, #0f3460);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.input-group {
+    position: relative;
+    margin-bottom: 25px;
+}
+input {
+    width: 100%;
+    padding: 16px 20px;
+    background: rgba(0, 0, 0, 0.2);
+    border: 2px solid transparent;
+    border-radius: 12px;
+    color: #fff;
+    font-size: 16px;
+    box-sizing: border-box;
+    transition: all 0.3s ease;
+    outline: none;
+}
+input:focus {
+    border-color: #e94560;
+    background: rgba(0, 0, 0, 0.4);
+    box-shadow: 0 0 20px rgba(233, 69, 96, 0.2);
+}
+button {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 12px;
+    background: #e94560;
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+button:hover {
+    background: #ff5277;
+    transform: scale(1.02);
+    box-shadow: 0 10px 20px rgba(233, 69, 96, 0.4);
+}
+#displayZone {
+    margin-top: 30px;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.greeting-text {
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.5;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.greeting-text.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+.data-stream {
+    margin-top: 20px;
+    text-align: left;
+    font-size: 12px;
+    color: #a0a0a0;
+    max-height: 120px;
+    overflow-y: auto;
+    padding-right: 5px;
+}
+.data-item {
+    padding: 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    display: flex;
+    justify-content: space-between;
+}
+.data-item span {
+    color: #e94560;
+}
+</style>
+</head>
+<body>
+
+<div class="interface-panel">
+    <h2>System Gateway</h2>
+    <div class="input-group">
+        <input type="text" id="userInput" placeholder="Enter identification (e.g. Tio Gibran)" autocomplete="off">
+    </div>
+    <button id="triggerBtn">Authenticate</button>
+    
+    <div id="displayZone">
+        <div id="greetingOutput" class="greeting-text"></div>
+    </div>
+    
+    <div id="dataStream" class="data-stream"></div>
+</div>
+
+<script>
+function greetings(nama) {
+    return "Hello " + nama + ", have a nice day";
+}
+
+const secureLog = (function() {
+    let registry = [];
+    return function(entry) {
+        registry.push(entry);
+        let uiString = "";
+        let counter = 0;
+        
+        while(counter < registry.length) {
+            let clearanceLvl = registry[counter].length > 5 ? "HIGH" : "STANDARD";
+            let status;
+            
+            switch(clearanceLvl) {
+                case "HIGH":
+                    status = "Verified";
+                    break;
+                case "STANDARD":
+                    status = "Logged";
+                    break;
+                default:
+                    status = "Unknown";
+            }
+            
+            uiString = "<div class='data-item'>" + registry[counter] + " <span>[" + status + "]</span></div>" + uiString;
+            counter++;
+        }
+        document.getElementById("dataStream").innerHTML = uiString;
+    };
+})();
+
+document.getElementById("triggerBtn").addEventListener("click", function() {
+    let rawInput = document.getElementById("userInput").value;
+    let processedName = rawInput.trim() === "" ? "Anonymous Entity" : rawInput;
+    
+    let finalOutput = greetings(processedName);
+    
+    let targetElement = document.getElementById("greetingOutput");
+    targetElement.classList.remove("visible");
+    
+    setTimeout(function() {
+        targetElement.innerHTML = finalOutput;
+        targetElement.classList.add("visible");
+        
+        secureLog(processedName);
+        document.getElementById("userInput").value = "";
+    }, 300);
+});
+</script>
+</body>
+</html>
